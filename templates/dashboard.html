@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>Dashboard</h1>
+  <a class="btn" href="{% url 'record_create' %}">Add record</a>
+</header>
+
+<section class="kpis">
+  <div class="kpi"><span class="muted">Total records</span><strong>{{ total_records }}</strong></div>
+  <div class="kpi"><span class="muted">Total amount</span><strong>{{ total_amount|floatformat:2 }}</strong></div>
+  {% for label, n, value in status_counts %}
+  <div class="kpi"><span class="muted">{{ label }}</span><strong>{{ n }}</strong></div>
+  {% endfor %}
+</section>
+
+<section class="grid2">
+  <div class="panel">
+    <h2>Amount by month</h2>
+    <canvas id="monthChart" height="130" aria-label="Amount by month"></canvas>
+  </div>
+  <div class="panel">
+    <h2>Top categories</h2>
+    {% for c in top_categories %}
+      <div class="row"><span>{{ c.category__name|default:"No category" }} <small class="muted">({{ c.n }})</small></span><strong>{{ c.total|floatformat:2 }}</strong></div>
+    {% empty %}<p class="muted">Categories with records will show here.</p>{% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <div class="row"><h2>Recent records</h2><a href="{% url 'record_list' %}">View all</a></div>
+  {% if recent %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Title</th><th>Category</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+    <tbody>{% for r in recent %}
+      <tr><td><a href="{{ r.get_absolute_url }}">{{ r.title }}</a></td><td>{{ r.category|default:"—" }}</td>
+      <td class="num">{{ r.amount }}</td><td><span class="tag {{ r.status }}">{{ r.get_status_display }}</span></td><td>{{ r.date }}</td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="muted">No records yet. <a href="{% url 'record_create' %}">Add your first record</a>.</p>{% endif %}
+</section>
+{{ chart|json_script:"chart-data" }}
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+  const d = JSON.parse(document.getElementById('chart-data').textContent);
+  new Chart(document.getElementById('monthChart'), {
+    type: 'bar',
+    data: { labels: d.labels, datasets: [{ data: d.values, backgroundColor: '#0f8b8d', borderRadius: 3 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  });
+</script>
+{% endblock %}

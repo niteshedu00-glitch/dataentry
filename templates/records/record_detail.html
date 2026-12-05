@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ object.title }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>{{ object.title }}</h1>
+  <div class="actions">
+    <a class="btn ghost" href="{% url 'record_update' object.pk %}">Edit</a>
+    <a class="btn danger-btn" href="{% url 'record_delete' object.pk %}">Delete</a>
+  </div>
+</header>
+<section class="panel">
+  <dl class="detail">
+    <dt>Category</dt><dd>{{ object.category|default:"None" }}</dd>
+    <dt>Amount</dt><dd>{{ object.amount }}</dd>
+    <dt>Status</dt><dd><span class="tag {{ object.status }}">{{ object.get_status_display }}</span></dd>
+    <dt>Date</dt><dd>{{ object.date }}</dd>
+    <dt>Notes</dt><dd>{{ object.description|default:"—"|linebreaksbr }}</dd>
+    <dt>Last updated</dt><dd>{{ object.updated_at }}</dd>
+  </dl>
+</section>
+<a href="{% url 'record_list' %}">Back to records</a>
+{% endblock %}

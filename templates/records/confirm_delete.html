@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete{% endblock %}
+{% block content %}
+<header class="page-head"><h1>Delete “{{ object }}”?</h1></header>
+<form method="post" class="panel">
+  {% csrf_token %}
+  <p>This can’t be undone.</p>
+  <div class="actions">
+    <button class="btn danger-btn" type="submit">Delete</button>
+    <a href="javascript:history.back()">Cancel</a>
+  </div>
+</form>
+{% endblock %}

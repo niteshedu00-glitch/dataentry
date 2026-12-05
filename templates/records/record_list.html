@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Records{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>Records</h1>
+  <div class="actions">
+    <a class="btn ghost" href="{% url 'record_export' %}?{{ querystring }}">Export CSV</a>
+    <a class="btn" href="{% url 'record_create' %}">Add record</a>
+  </div>
+</header>
+
+<form class="filters" method="get">
+  <input type="search" name="q" placeholder="Search title or notes" value="{{ filters.q }}">
+  <select name="status" aria-label="Status">
+    <option value="">All statuses</option>
+    {% for v, l in statuses %}<option value="{{ v }}" {% if filters.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select>
+  <select name="category" aria-label="Category">
+    <option value="">All categories</option>
+    {% for c in categories %}<option value="{{ c.id }}" {% if filters.category == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">Filter</button>
+  <a href="{% url 'record_list' %}">Clear</a>
+</form>
+
+<section class="panel">
+{% if object_list %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Title</th><th>Category</th><th>Amount</th><th>Status</th><th>Date</th><th></th></tr></thead>
+  <tbody>{% for r in object_list %}
+    <tr>
+      <td><a href="{{ r.get_absolute_url }}">{{ r.title }}</a></td>
+      <td>{{ r.category|default:"—" }}</td>
+      <td class="num">{{ r.amount }}</td>
+      <td><span class="tag {{ r.status }}">{{ r.get_status_display }}</span></td>
+      <td>{{ r.date }}</td>
+      <td class="end"><a href="{% url 'record_update' r.pk %}">Edit</a> <a class="danger" href="{% url 'record_delete' r.pk %}">Delete</a></td>
+    </tr>{% endfor %}
+  </tbody>
+</table></div>
+{% if is_paginated %}
+<nav class="pager" aria-label="Pages">
+  {% if page_obj.has_previous %}<a href="?{{ querystring }}&page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+  <span>Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?{{ querystring }}&page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+</nav>{% endif %}
+{% else %}<p class="muted">No records match. Try clearing the filters or <a href="{% url 'record_create' %}">add a record</a>.</p>{% endif %}
+</section>
+{% endblock %}
